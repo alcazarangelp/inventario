@@ -51,8 +51,31 @@ foreach ($casosCantidad as [$descripcion, $entrada, $esperado]) {
     }
 }
 
+$casosBusqueda = [
+    ["Búsqueda simple: Pan", "Pan", "%Pan%"],
+    ["Búsqueda con espacios", "  galletas  ", "%galletas%"],
+    ["Búsqueda con comodín %", "50%", "%50\\%%"],
+    ["Búsqueda vacía", "", "%%"]
+];
+
+echo "\n *PRUEBAS DE BÚSQUEDA* \n";
+foreach ($casosBusqueda as [$descripcion, $entrada, $esperado]) {
+
+    $obtenido = patronBusqueda($entrada);
+
+    if ($obtenido === $esperado) {
+        echo " - $descripcion\n";
+        $correctas++;
+    } else {
+        echo "FAIL - $descripcion\n";
+        echo " Esperado: " . var_export($esperado, true) . "\n";
+        echo " Obtenido: " . var_export($obtenido, true) . "\n";
+        $fallidas++;
+    }
+}
+
 echo "\n--- RESUMEN ---\n";
-echo "Se probaron " . count($casosNombre) . " casos de nombre y " . count($casosCantidad) . " casos de cantidad. ";
-echo "Total: " . (count($casosNombre) + count($casosCantidad)) . " | Correctas: $correctas | Fallidas: $fallidas\n";
+echo "Se probaron " . count($casosNombre) . " casos de nombre, " . count($casosCantidad) . " casos de cantidad y " . count($casosBusqueda) . " casos de búsqueda. ";
+echo "Total: " . (count($casosNombre) + count($casosCantidad) + count($casosBusqueda)) . " | Correctas: $correctas | Fallidas: $fallidas\n";
 
 exit($fallidas > 0 ? 1 : 0);

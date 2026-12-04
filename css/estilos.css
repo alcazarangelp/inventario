@@ -192,6 +192,36 @@ footer {
     text-align: center;
 }
 
+.buscador {
+    margin: 10px 0 18px;
+}
+
+.buscador-controles {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.buscador-controles input {
+    flex: 1;
+}
+
+.buscador-controles button {
+    width: auto;
+    padding: 12px 22px;
+}
+
+.limpiar {
+    color: var(--azul-principal);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.limpiar:hover {
+    text-decoration: underline;
+}
+
 @media (max-width: 850px) {
     .contenedor {
         grid-template-columns: 1fr;
