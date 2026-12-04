@@ -42,16 +42,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
+// Texto escrito en el buscador de productos
+$buscar = limpiarBusqueda($_GET['buscar'] ?? '');
+
 // Consultar los productos para mostrarlos en la tabla
-$consulta = $conexion->query(
-    'SELECT
-        id,
-        nombre,
-        cantidad,
-        fecharegistro
-    FROM productos
-    ORDER BY id asc'
-);
+if ($buscar !== '') {
+    // Buscar por nombre con una consulta preparada
+    $consulta = $conexion->prepare(
+        "SELECT
+            id,
+            nombre,
+            cantidad,
+            fecharegistro
+        FROM productos
+        WHERE nombre LIKE :patron
+        ORDER BY id asc"
+    );
+
+    $consulta->execute([
+        'patron' => patronBusqueda($buscar)
+    ]);
+} else {
+    $consulta = $conexion->query(
+        'SELECT
+            id,
+            nombre,
+            cantidad,
+            fecharegistro
+        FROM productos
+        ORDER BY id asc'
+    );
+}
 
 $productos = $consulta->fetchAll(PDO::FETCH_ASSOC);
 ?>
@@ -165,6 +186,40 @@ $productos = $consulta->fetchAll(PDO::FETCH_ASSOC);
                 </div>
             </div>
 
+            <form class="buscador" action="index.php" method="GET">
+                <label for="buscar">
+                    Buscar producto por nombre
+                </label>
+
+                <div class="buscador-controles">
+                    <input
+                        type="search"
+                        id="buscar"
+                        name="buscar"
+                        maxlength="50"
+                        placeholder="Ejemplo: galletas"
+                        value="<?php echo htmlspecialchars($buscar); ?>"
+                    >
+
+                    <button type="submit">
+                        Buscar
+                    </button>
+
+                    <?php if ($buscar !== ''): ?>
+                        <a class="limpiar" href="index.php">
+                            Ver todos
+                        </a>
+                    <?php endif; ?>
+                </div>
+            </form>
+
+            <?php if ($buscar !== ''): ?>
+                <p class="descripcion">
+                    Resultados para:
+                    <strong><?php echo htmlspecialchars($buscar); ?></strong>
+                </p>
+            <?php endif; ?>
+
             <div class="tabla-contenedor">
                 <table>
                     <thead>
@@ -181,7 +236,11 @@ $productos = $consulta->fetchAll(PDO::FETCH_ASSOC);
                         <?php if (count($productos) === 0): ?>
                             <tr>
                                 <td colspan="5" class="sin-registros">
-                                    No hay productos registrados.
+                                    <?php if ($buscar !== ''): ?>
+                                        No se encontraron productos con ese nombre.
+                                    <?php else: ?>
+                                        No hay productos registrados.
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endif; ?>
