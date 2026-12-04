@@ -16,13 +16,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Llamada a la función de validación de nombre
-    if (!validarNombre($nombre)) {
+    if (!validarNombreProducto($nombre)) {
         header('Location: index.php?estado=nombre_corto');
         exit;
     }
 
     // Llamada a la función de validación de cantidad
-    if (!validarCantidad($cantidad)) {
+    if (!validarCantidadProducto($cantidad)) {
         header('Location: index.php?estado=cantidad_invalida');
         exit;
     }
