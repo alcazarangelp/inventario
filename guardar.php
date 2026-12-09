@@ -1,5 +1,7 @@
 
 <?php
+$idSolicitud = bin2hex(random_bytes(8));
+$inicioSolicitud = microtime(true);
 
 require_once __DIR__ . '/config/conexion.php';
 require_once __DIR__ . '/src/validaciones.php';
@@ -37,8 +39,16 @@ if (!validarNombreProducto($nombre)) {
 
 // Validar la cantidad
 if (!validarCantidadProducto($cantidad)) {
-    header('Location: index.php?estado=cantidad_invalida');
-    exit;
+    $mensaje = date('c')
+    . " | WARNING | solicitud= $idSolicitud"
+    . " | WARNING | Registro rechazado:cantidad inválida"
+    . PHP_EOL;
+
+error_log(
+    $mensaje,
+    3,
+    'C:/xampp/inventario-logs/eventos.log'
+);
 }
 
 // Guardar en la base de datos
@@ -52,6 +62,7 @@ $sentencia->execute([
     'cantidad' => (int) $cantidad
 ]);
 $mensaje = date('c')
+    . " | INFO | solicitud= $idSolicitud"
     . " | INFO | Producto registrado correctamente"
     . PHP_EOL;
 error_log(
