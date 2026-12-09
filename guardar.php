@@ -51,6 +51,14 @@ $sentencia->execute([
     'nombre' => $nombre,
     'cantidad' => (int) $cantidad
 ]);
+$mensaje = date('c')
+    . " | INFO | Producto registrado correctamente"
+    . PHP_EOL;
+error_log(
+    $mensaje,
+    3,
+    'C:/xampp/inventario-logs/eventos.log'
+);
 
 // Regresar al formulario
 header('Location: index.php?estado=guardado');
